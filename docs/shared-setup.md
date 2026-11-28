@@ -21,14 +21,16 @@ additional snapshots per example. One snapshot is taken at each group boundary.
 The permanent integration fixture uses SQLite in memory, real TestProf
 transactions and FactoryBot. Two randomized orders verify nested groups,
 parents without direct examples, inherited fixtures, unrelated siblings and
-suite setup. The existing prediction strategy consumes the resulting map and
+suite setup, including disk flushes after every example. Group teardown
+dependencies are written back for examples already flushed to storage. The
+existing prediction strategy consumes the resulting map and
 selects all affected examples. Separate lifecycle checks reject unbalanced
 group notifications and prevent dependency leakage between collection sessions.
 
 ## Scope and uncertainty
 
 This is Ruby line-execution evidence within the observed RSpec process. Setup
-before the reporter's start event, uninstrumented native code, subprocesses,
+before the reporter's start event, suite teardown, uninstrumented native code, subprocesses,
 JavaScript, external data and files read without executing Ruby are not complete
 dependency evidence. Consumers must use conservative broad/full fallbacks for
 such changes. Suite dependencies deliberately widen selection. A successful
@@ -43,7 +45,8 @@ Both modes run SimpleCov and the same nine-example RSpec/TestProf/FactoryBot
 fixture. Collection is toggled only in this fixture using
 `COLLECT_SHARED_SETUP=false`; normal collection remains enabled by registration.
 Total time includes child process startup, test execution and map handling.
-The three paired samples add 0.15–0.42 seconds; maps are approximately 6.4 KB.
+These samples predate group teardown collection and streaming write-back.
+They added 0.15–0.42 seconds; maps were approximately 6.4 KB.
 This fixture does not establish Paid's full-suite overhead or selection savings.
 
 Reproduce a sample from the repository root, with a fresh output directory:

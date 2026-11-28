@@ -5,6 +5,8 @@ module Crystalball
     class CoverageStrategy
       # RSpec group notifications bracket shared setup without replacing its hooks.
       class SharedSetup
+        attr_writer :example_map_updates
+
         def initialize(detector)
           @detector = detector
           @groups = []
@@ -82,6 +84,7 @@ module Crystalball
             example_map.push(*files)
             example_map.used_files.uniq!
           end
+          @example_map_updates&.call(@example_maps[@groups.last]) unless files.empty?
           @snapshot = current
         end
       end

@@ -23,6 +23,10 @@ module Crystalball
         ::RSpec.configuration.reporter.register_listener(@shared_setup, :start, :example_group_started, :example_group_finished)
       end
 
+      def example_map_updates=(callback)
+        @shared_setup.example_map_updates = callback
+      end
+
       def before_finalize
         @shared_setup.close
       end

@@ -30,6 +30,7 @@ if collect
   Crystalball::MapGenerator.start! do |config|
     config.map_storage_path = File.join(ARGV.fetch(0), 'map.yml')
     config.compact_map = false
+    config.dump_threshold = Integer(ENV.fetch('SHARED_SETUP_DUMP_THRESHOLD', '100'))
     config.register Crystalball::MapGenerator::CoverageStrategy.new
   end
 end
