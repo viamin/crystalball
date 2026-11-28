@@ -18,13 +18,15 @@ jobs:
       - run: bundle exec rubocop
       - name: Run full Ruby 3.4 spec and feature suite
         run: bundle exec rspec spec features
-      - name: Build and install the gem in a clean gem home
+      - name: Build and install the gem with JSON 3 in a clean gem home
         run: |
           gem build crystalball.gemspec
           gem_home="$(mktemp -d)"
+          GEM_HOME="$gem_home" GEM_PATH="$gem_home" gem install --no-document json --version '~> 3.1'
           GEM_HOME="$gem_home" GEM_PATH="$gem_home" gem install --no-document crystalball-*.gem
           gem_lib="$(printf '%s\n' "$gem_home"/gems/crystalball-*/lib)"
           GEM_HOME="$gem_home" GEM_PATH="$gem_home" RUBYLIB="$gem_lib" ruby <<'RUBY'
+          gem 'json', '~> 3.1'
           require 'tmpdir'
           require 'pathname'
           require 'crystalball'

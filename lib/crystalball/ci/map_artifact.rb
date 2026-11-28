@@ -64,7 +64,8 @@ module Crystalball
       end
 
       def parse(raw)
-        JSON.parse(raw, create_additions: false)
+        # JSON.parse keeps object additions disabled; JSON 3 removed the option.
+        JSON.parse(raw)
       rescue JSON::ParserError, EncodingError
         raise InvalidEvidence, 'invalid_json'
       end
