@@ -53,7 +53,7 @@ describe Crystalball::CI::Prediction do
     map = Crystalball::ExecutionMap.new(metadata: {commit: @baseline},
                                         example_groups: {"./spec/#{name}_spec.rb[1:1]" => ["lib/#{name}.rb", 'lib/shared.rb']})
     path = File.join(@directory, "shard-#{index}.json")
-    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: index, shard_count: 2, expected_spec_files: @inventory}
+    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: index, shard_count: 2, expected_spec_files: @inventory, passed_example_ids: ["./spec/#{name}_spec.rb[1:1]"]}
     Crystalball::CI::MapArtifact.write(path: path, map: map, collection: collection,
                                        executed_spec_files: ["spec/#{name}_spec.rb"], now: @now)
     path
@@ -115,6 +115,19 @@ describe Crystalball::CI::Prediction do
     expect(predict).to include(status: 'selected', spec_files: ['spec/renamed_spec.rb'])
   end
 
+  it 'preserves spaces in spec filenames' do
+    write('spec/with spaces_spec.rb', '# new spec')
+    commit(['spec/with spaces_spec.rb'])
+    expect(predict).to include(status: 'selected', spec_files: ['spec/with spaces_spec.rb'])
+  end
+
+  it 'returns a structured fallback for invalid UTF-8 Git paths' do
+    filename = "spec/invalid-\xFF_spec.rb".b
+    write(filename, '# invalid path')
+    commit([filename])
+    expect_fallback('invalid_path')
+  end
+
   it 'does not schedule deleted specs' do
     File.unlink(File.join(@repo, 'spec/a_spec.rb'))
     commit(['spec/a_spec.rb'])
@@ -141,7 +154,7 @@ describe Crystalball::CI::Prediction do
     @inventory += additions
     groups = @inventory.to_h { |file| ["./#{file}[1:1]", ['lib/shared.rb']] }
     map = Crystalball::ExecutionMap.new(metadata: {commit: @baseline}, example_groups: groups)
-    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1, expected_spec_files: @inventory}
+    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1, expected_spec_files: @inventory, passed_example_ids: groups.keys}
     Crystalball::CI::MapArtifact.write(path: @maps.first, map: map, collection: collection, executed_spec_files: @inventory, now: @now)
     write('lib/shared.rb', '# changed')
     commit(['lib/shared.rb'])
@@ -161,6 +174,36 @@ describe Crystalball::CI::Prediction do
     expect(predict.fetch(:provenance).first).to include('sha256' => Digest::SHA256.file(@maps.first).hexdigest)
   end
 
+  it 'rejects a partial map even when every spec file is declared executed' do
+    map = Crystalball::ExecutionMap.new(metadata: {commit: @baseline},
+                                        example_groups: {'./spec/a_spec.rb[1:1]' => ['lib/a.rb']})
+    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1,
+                  expected_spec_files: @inventory, passed_example_ids: ['./spec/a_spec.rb[1:1]', './spec/b_spec.rb[1:1]']}
+    previous_digest = Digest::SHA256.file(@maps.first).hexdigest
+    expect do
+      Crystalball::CI::MapArtifact.write(path: @maps.first, map: map, collection: collection, executed_spec_files: @inventory, now: @now)
+    end.to raise_error(Crystalball::CI::InvalidEvidence, 'incomplete_examples')
+    expect(Digest::SHA256.file(@maps.first).hexdigest).to eq(previous_digest)
+  end
+
+  it 'detects missing examples within a spec file' do
+    map = Crystalball::ExecutionMap.new(metadata: {commit: @baseline}, example_groups: {'./spec/a_spec.rb[1:1]' => ['lib/a.rb']})
+    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1,
+                  expected_spec_files: ['spec/a_spec.rb'], passed_example_ids: ['./spec/a_spec.rb[1:1]', './spec/a_spec.rb[1:2]']}
+    expect do
+      Crystalball::CI::MapArtifact.write(path: @maps.first, map: map, collection: collection, executed_spec_files: ['spec/a_spec.rb'], now: @now)
+    end.to raise_error(Crystalball::CI::InvalidEvidence, 'incomplete_examples')
+  end
+
+  it 'rejects compacted maps that cannot prove complete individual pass records' do
+    map = Crystalball::ExecutionMap.new(metadata: {commit: @baseline}, example_groups: {'./spec/a_spec.rb[1]' => ['lib/a.rb']})
+    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1,
+                  expected_spec_files: ['spec/a_spec.rb'], passed_example_ids: ['./spec/a_spec.rb[1:1]']}
+    expect do
+      Crystalball::CI::MapArtifact.write(path: @maps.first, map: map, collection: collection, executed_spec_files: ['spec/a_spec.rb'], now: @now)
+    end.to raise_error(Crystalball::CI::InvalidEvidence, 'incomplete_examples')
+  end
+
   it 'collects with normal RSpec and selects an injected shared-setup regression' do
     write('lib/a.rb', "module AProbe; def self.value; 'original'; end; end\n")
     write('spec/a_spec.rb', <<~'RUBY')
@@ -170,6 +213,7 @@ describe Crystalball::CI::Prediction do
       require 'crystalball'
       Crystalball::MapGenerator.start! do |config|
         config.map_storage_path = ENV.fetch('PROBE_MAP')
+        config.compact_map = false
         config.register Crystalball::MapGenerator::CoverageStrategy.new
       end
       require_relative '../lib/a'
@@ -181,11 +225,14 @@ describe Crystalball::CI::Prediction do
     commit(%w[lib/a.rb spec/a_spec.rb])
     @baseline = @candidate
     env = {'PROBE_MAP' => File.join(@directory, 'local.yml'), 'PROBE_COVERAGE' => File.join(@directory, 'coverage')}
-    command = [RbConfig.ruby, '-I', File.expand_path('../../lib', __dir__), '-S', 'rspec']
+    report_path = File.join(@directory, 'rspec.json')
+    command = [RbConfig.ruby, '-I', File.expand_path('../../lib', __dir__), '-S', 'rspec', '--format', 'progress', '--format', 'json', '--out', report_path]
     output, status = Open3.capture2e(env, *command, 'spec', chdir: @repo)
     expect(status).to be_success, output
     map = Crystalball::MapStorage::YAMLStorage.load(Pathname(env.fetch('PROBE_MAP')))
-    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1, expected_spec_files: @inventory}
+    report = JSON.parse(File.read(report_path))
+    passed = report.fetch('examples').select { |example| example.fetch('status') == 'passed' }.map { |example| example.fetch('id') }
+    collection = {source_sha: @baseline, recipe: 'fixture-v1', collection_id: 'fixture-run-1', shard_index: 0, shard_count: 1, expected_spec_files: @inventory, passed_example_ids: passed}
     Crystalball::CI::MapArtifact.write(path: @maps.first, map: map, collection: collection, executed_spec_files: @inventory)
     @now = Time.now.utc
     write('lib/a.rb', "module AProbe; def self.value; 'regression'; end; end\n")
@@ -253,6 +300,7 @@ describe Crystalball::CI::Prediction do
     mutate_map do |data|
       data['executed_spec_files'] = []
       data['spec_dependencies'] = {}
+      data['passed_example_counts'] = {}
     end
     expect_fallback('incomplete_specs')
   end
@@ -265,6 +313,27 @@ describe Crystalball::CI::Prediction do
   it 'refuses arbitrary object deserialization' do
     File.write(@maps.first, "--- !ruby/object:Object {}\n")
     expect_fallback('invalid_json')
+  end
+
+  it 'does not activate JSON object-creation tags' do
+    payload = stub_const('JsonPayload', Class.new do
+      def self.json_create(*)
+        raise 'Object creation must not run'
+      end
+    end)
+    expect(payload).not_to receive(:json_create)
+    mutate_map { |data| data['json_class'] = 'JsonPayload' }
+    expect(predict).to include(status: 'selected', spec_files: [])
+  end
+
+  it 'requires per-file execution counts from the producer' do
+    mutate_map { |data| data.delete('passed_example_counts') }
+    expect_fallback('missing_execution_evidence')
+  end
+
+  it 'rejects invalid per-file execution counts' do
+    mutate_map { |data| data['passed_example_counts']['spec/a_spec.rb'] = -1 }
+    expect_fallback('invalid_example_counts')
   end
 
   it 'rejects corrupt JSON and unavailable artifacts' do

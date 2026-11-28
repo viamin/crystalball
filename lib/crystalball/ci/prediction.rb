@@ -21,8 +21,8 @@ module Crystalball
       def call
         [@baseline, @candidate].each { |revision| MapValidation.sha(revision) }
         artifacts = load_artifacts
-        present = git('ls-tree', '-r', '--name-only', '-z', @candidate, '--').split("\0").to_set
-        @changed = git('diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--name-only', '-z', @baseline, @candidate, '--').split("\0").sort
+        present = git_paths('ls-tree', '-r', '--name-only', '-z', @candidate, '--').to_set
+        @changed = changed_paths
         dependencies = artifacts.each_with_object({}) { |(data, _), all| all.merge!(data.fetch('spec_dependencies')) }
         select(@changed, present, dependencies, artifacts)
       rescue InvalidEvidence => e
@@ -51,6 +51,15 @@ module Crystalball
 
       def affected_specs(dependencies, changed)
         dependencies.filter_map { |file, inputs| file if inputs.any? { |input| changed.include?(input) } }
+      end
+
+      def changed_paths
+        git_paths('diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--name-only', '-z', @baseline, @candidate, '--')
+          .map { |file| MapValidation.path(file) }.sort
+      end
+
+      def git_paths(*arguments)
+        git(*arguments).b.split("\0").map { |file| file.force_encoding(Encoding::UTF_8) }
       end
 
       def result(status, files, reasons, unknown = [], provenance = [])

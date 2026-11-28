@@ -32,9 +32,9 @@ module Crystalball
       end
 
       def path(value)
-        check(value.is_a?(String) && !value.empty? && value.bytesize <= 4096, 'invalid_path')
+        check(value.is_a?(String) && value.valid_encoding? && value.encoding.ascii_compatible? && !value.empty? && value.bytesize <= 4096, 'invalid_path')
         check(!value.match?(/[\x00-\x1f\\]/) && !value.start_with?('/'), 'invalid_path')
-        check(value.split('/').none? { |part| ['', '.', '..'].include?(part) }, 'invalid_path')
+        check(value.split('/', -1).none? { |part| ['', '.', '..'].include?(part) }, 'invalid_path')
         value
       end
 
@@ -94,6 +94,14 @@ module Crystalball
           check(spec_file(file) == file, 'invalid_spec_file')
           paths(files)
         end
+        validate_counts(data)
+      end
+
+      def validate_counts(data)
+        counts = data['passed_example_counts']
+        check(counts.is_a?(Hash), 'missing_execution_evidence')
+        check(paths(counts.keys) == paths(data['executed_spec_files']), 'incomplete_examples')
+        check(counts.values.all? { |value| value.is_a?(Integer) && value >= 0 }, 'invalid_example_counts')
       end
 
       def check_complete(artifacts, expected)

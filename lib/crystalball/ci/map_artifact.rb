@@ -4,6 +4,7 @@ require 'digest'
 require 'json'
 require 'tempfile'
 require 'crystalball/ci/map_validation'
+require 'crystalball/ci/map_projection'
 
 module Crystalball
   module CI
@@ -18,21 +19,10 @@ module Crystalball
       def write(path:, map:, collection:, executed_spec_files:, now: Time.now)
         MapValidation.check(map.commit == MapValidation.sha(collection[:source_sha]), 'source_mismatch')
         executed = MapValidation.paths(executed_spec_files)
-        artifact = metadata(collection, now).merge(
-          'executed_spec_files' => executed, 'spec_dependencies' => dependencies(map, executed)
-        )
+        projection = MapProjection.build(map, executed, collection[:passed_example_ids])
+        artifact = metadata(collection, now).merge('executed_spec_files' => executed).merge(projection)
         MapValidation.validate(artifact, collection, now, 1)
         atomic_write(path, JSON.generate(artifact))
-      end
-
-      def dependencies(map, executed)
-        result = executed.to_h { |file| [file, []] }
-        map.example_groups.each do |uid, files|
-          file = MapValidation.spec_file(uid)
-          MapValidation.check(result.key?(file), 'undeclared_spec')
-          result[file].concat(MapValidation.paths(files.uniq))
-        end
-        result.transform_values { |files| files.uniq.sort }
       end
 
       def metadata(collection, now)
@@ -74,7 +64,7 @@ module Crystalball
       end
 
       def parse(raw)
-        JSON.parse(raw)
+        JSON.parse(raw, create_additions: false)
       rescue JSON::ParserError, EncodingError
         raise InvalidEvidence, 'invalid_json'
       end

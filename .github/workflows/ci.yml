@@ -52,7 +52,7 @@ jobs:
 
             source = 'a' * 40
             ci_map = Crystalball::ExecutionMap.new(metadata: {commit: source}, example_groups: {'spec/smoke_spec.rb[1:1]' => ['lib/smoke.rb']})
-            collection = {source_sha: source, recipe: 'package-smoke-v1', collection_id: 'package-smoke', shard_index: 0, shard_count: 1, expected_spec_files: ['spec/smoke_spec.rb']}
+            collection = {source_sha: source, recipe: 'package-smoke-v1', collection_id: 'package-smoke', shard_index: 0, shard_count: 1, expected_spec_files: ['spec/smoke_spec.rb'], passed_example_ids: ['spec/smoke_spec.rb[1:1]']}
             ci_path = File.join(directory, 'ci-map.json')
             Crystalball::CI::MapArtifact.write(path: ci_path, map: ci_map, collection: collection, executed_spec_files: ['spec/smoke_spec.rb'])
             records = Crystalball::CI::MapArtifact.read_all(paths: [ci_path], collection: collection, now: Time.now, max_age_seconds: 60)

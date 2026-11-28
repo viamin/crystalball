@@ -6,6 +6,15 @@ no example limit. Continue collecting and executing through normal RSpec.
 
 ## Export a completed shard
 
+Keep raw example rows so export can check them against RSpec's own report:
+
+```ruby
+Crystalball::MapGenerator.start! do |config|
+  config.compact_map = false
+  config.register Crystalball::MapGenerator::CoverageStrategy.new
+end
+```
+
 After the normal RSpec command finishes, export the local collector map. Obtain
 the source SHA, collection ID, immutable recipe ID and inventories from the
 owning CI job; do not infer successful/full verification from a map file.
@@ -20,7 +29,8 @@ collection = {
   recipe: reviewed_collector_and_suite_recipe,
   shard_index: current_shard_index,
   shard_count: expected_shard_count,
-  expected_spec_files: complete_baseline_spec_inventory
+  expected_spec_files: complete_baseline_spec_inventory,
+  passed_example_ids: actual_runner_passed_example_ids
 }
 Crystalball::CI::MapArtifact.write(
   path: 'shard.json', map: map, collection: collection,
@@ -34,10 +44,16 @@ repository-relative `*_spec.rb` paths. The expected inventory spans the complete
 collection scope; executed inventories partition it across shards, including
 files with no runnable examples. Supply actual runner inputs rather than only
 the files that happened to produce map entries.
+Take passed example IDs from normal RSpec JSON records (`id` where `status` is
+`passed`), not from the collector map. Every pass must have its own raw map row;
+missing rows, including within a single file, reject export. Compacted maps
+cannot establish this completeness proof. Pending examples remain unverified;
+their presence and treatment belong to the producing workflow's acceptance
+policy.
 
 The JSON format records its version, source SHA, actual export time, recipe,
 collection/run identity, Ruby/RSpec/Crystalball versions, shard index/count,
-expected/executed inventories and file dependencies. Export checks the map's
+expected/executed inventories, per-file pass counts and file dependencies. Export checks the map's
 source commit and writes atomically. It does not publish a trusted baseline.
 
 ## Predict from verified evidence
@@ -77,7 +93,9 @@ pair, changed paths and content-hashed shard provenance. Changed/new specs are
 included; deleted specs are removed. An empty selection is valid only when
 `status` is `selected`. `status: 'fallback'` means run the full consumer scope:
 `reasons` and `unknown_paths` explain unavailable evidence or unmapped inputs.
-Never interpret a fallback's empty file list as permission to skip tests.
+Never interpret a fallback's empty file list as permission to skip tests. Pass
+selected files as an argument array after RSpec's `--` separator; do not
+interpolate repository paths into a shell command.
 
 ## Consumer policy
 
@@ -104,7 +122,7 @@ YAML without run/provenance/completeness evidence.
 ## Verification and related forks
 
 On 2026-11-28, an isolated Ruby 3.4.13 container passed `bundle exec rspec spec
-features` (339 examples), RuboCop (211 files), and the installed-gem smoke,
+features` (345 examples), RuboCop (212 files), and the installed-gem smoke,
 including a JSON artifact round trip. Focused tests cover real Git commit ranges,
 linked-worktree collection, shuffled shards, invalid evidence, more than 1,000
 selected files and a normal-RSpec shared-setup regression caught by selected tests.
