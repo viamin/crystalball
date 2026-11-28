@@ -37,6 +37,23 @@ describe Crystalball::MapStorage::YAMLStorage do
       expect(map.commit).to eq '123'
     end
 
+    it 'does not construct an arbitrary class named by artifact metadata' do
+      payload = stub_const('PayloadMap', Class.new do
+        def initialize(**); end
+      end)
+      allow_path_exists true
+      allow(path).to receive(:read).and_return({commit: '123', type: 'PayloadMap'}.to_yaml + {}.to_yaml)
+      expect(payload).not_to receive(:new)
+      expect { map }.to raise_error(ArgumentError, 'Unsupported execution map type')
+    end
+
+    it 'accepts a custom map class only when explicitly supplied by trusted caller code' do
+      custom = stub_const('TrustedExecutionMap', Class.new(Crystalball::ExecutionMap))
+      allow_path_exists true
+      allow(path).to receive(:read).and_return({commit: '123', type: custom.name}.to_yaml + {}.to_yaml)
+      expect(described_class.load(path, map_class: custom)).to be_a(custom)
+    end
+
     context 'when path is a directory' do
       let(:path) { instance_double('Pathname', directory?: true) }
       let(:file1) { instance_double('Pathname', file?: true, exist?: true, read: file_content1) }

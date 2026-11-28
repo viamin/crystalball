@@ -29,6 +29,9 @@ Or install it yourself as:
 
 Please see our [official documentation](https://toptal.github.io/crystalball/).
 
+This fork also provides [file-level CI prediction](docs/ci-prediction.md) through
+normal RSpec runners, including [shared setup tracing](docs/shared-setup.md).
+
 ### Versioning
 
 We use [semantic versioning](https://semver.org/) for our [releases](https://github.com/toptal/crystalball/releases).

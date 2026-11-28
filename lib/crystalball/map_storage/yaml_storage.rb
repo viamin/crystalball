@@ -16,15 +16,24 @@ module Crystalball
         #
         # @param [String] path to map
         # @return [Crystalball::ExecutionMap]
-        def load(path)
+        def load(path, map_class: nil)
           meta, example_groups = *read_files(path).transpose
 
           guard_metadata_consistency(meta)
 
-          Object.const_get(meta.first[:type]).new(metadata: meta.first, example_groups: example_groups.compact.inject(&:merge!))
+          resolve_map_class(meta.first[:type], map_class).new(metadata: meta.first, example_groups: example_groups.compact.inject(&:merge!))
         end
 
         private
+
+        def resolve_map_class(type, custom)
+          classes = [Crystalball::ExecutionMap]
+          classes << Crystalball::Rails::TablesMap if defined?(Crystalball::Rails::TablesMap)
+          resolved = custom || classes.find { |klass| klass.name == type }
+          raise ArgumentError, 'Unsupported execution map type' unless resolved.is_a?(Class) && resolved.name == type
+
+          resolved
+        end
 
         def read_files(path)
           map_paths(path).map { |file| read_file(file) }
