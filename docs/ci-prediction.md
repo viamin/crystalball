@@ -137,3 +137,6 @@ the HEAD/working-tree defaults; the same predictor path was unavailable in slim.
 These components did not supply the required worktree or shard-evidence fixes.
 The new CI API is an independent implementation under this repository's MIT
 license; the earlier Psych keyword compatibility fix remains credited separately.
+
+The [Paid compatibility probe](paid-compatibility.md) records JSON 2/3 checks,
+real Paid shared-fixture mapping and counterbalanced local timing samples.
