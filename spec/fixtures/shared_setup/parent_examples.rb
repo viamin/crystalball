@@ -2,6 +2,7 @@
 
 RSpec.describe 'parent' do
   before(:context) { @parent_value = SetupParentDependency.value }
+  after(:context) { SetupTeardownDependency.value }
 
   it('first consumes shared state') { expect(@parent_value).to eq('parent') }
   it('second consumes shared state') { expect(@parent_value).to eq('parent') }

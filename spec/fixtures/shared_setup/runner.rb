@@ -30,6 +30,7 @@ if collect
   Crystalball::MapGenerator.start! do |config|
     config.map_storage_path = File.join(ARGV.fetch(0), 'map.yml')
     config.compact_map = false
+    config.dump_threshold = Integer(ENV.fetch('SHARED_SETUP_DUMP_THRESHOLD', '100'))
     config.register Crystalball::MapGenerator::CoverageStrategy.new
   end
 end
@@ -51,7 +52,7 @@ if collect
   map = Crystalball::MapStorage::YAMLStorage.load(Pathname(File.join(ARGV.fetch(0), 'map.yml')))
   examples = RSpec.world.all_examples
   maps = examples.to_h { |example| [example.full_description, map.example_groups.fetch(example.id)] }
-  %w[parent child factory suite sibling].each do |source|
+  %w[parent child factory suite sibling teardown].each do |source|
     path = "spec/fixtures/shared_setup/dependencies/#{source}.rb"
     diff = Crystalball::SourceDiff::FileDiff.new(Git::Diff::DiffFile.new(Git::Base.new, path: path))
     prediction = Crystalball::Predictor::ModifiedExecutionPaths.new.call([diff], map)

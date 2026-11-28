@@ -7,10 +7,10 @@ require 'tmpdir'
 require 'spec_helper'
 
 describe 'shared setup coverage' do
-  [17, 493].each do |seed|
-    it "preserves context and fixture dependencies with randomized seed #{seed}" do
+  [17, 493].product([1, 100]).each do |seed, threshold|
+    it "preserves context and fixture dependencies with randomized seed #{seed} and dump threshold #{threshold}" do
       Dir.mktmpdir('shared-setup-map') do |directory|
-        output, status = Open3.capture2e(RbConfig.ruby, '-Ilib', 'spec/fixtures/shared_setup/runner.rb', directory, seed.to_s)
+        output, status = Open3.capture2e({'SHARED_SETUP_DUMP_THRESHOLD' => threshold.to_s}, RbConfig.ruby, '-Ilib', 'spec/fixtures/shared_setup/runner.rb', directory, seed.to_s)
         expect(status).to be_success, output
         result = JSON.parse(output.lines.grep(/^SHARED_SETUP_RESULT=/).last.delete_prefix('SHARED_SETUP_RESULT='))
         maps = result.fetch('maps')
@@ -37,6 +37,9 @@ describe 'shared setup coverage' do
         expect(selected.fetch('factory')).to match_array(maps.keys.grep(/^fixtures /))
         expect(selected.fetch('suite')).to match_array(maps.keys)
         expect(selected.fetch('sibling')).to eq(['sibling keeps its own dependency'])
+        parent_examples = maps.keys.grep(/^parent (?!with only child groups)/)
+        parent_examples.each { |name| expect(maps.fetch(name)).to include(dependency.call('teardown')) }
+        expect(selected.fetch('teardown')).to match_array(parent_examples)
       end
     end
   end

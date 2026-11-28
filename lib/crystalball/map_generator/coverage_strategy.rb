@@ -23,6 +23,10 @@ module Crystalball
         ::RSpec.configuration.reporter.register_listener(@shared_setup, :start, :example_group_started, :example_group_finished)
       end
 
+      def example_map_updates=(callback)
+        @shared_setup.example_map_updates = callback
+      end
+
       def before_finalize
         @shared_setup.close
       end
@@ -38,6 +42,8 @@ module Crystalball
         after = Coverage.peek_result
         example_map.push(*execution_detector.detect(before, after))
         example_map.push(*@shared_setup.files_for(example))
+        @shared_setup.track(example_map, example)
+        @shared_setup.checkpoint(after)
       end
     end
   end
