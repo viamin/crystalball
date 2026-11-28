@@ -38,6 +38,8 @@ module Crystalball
         after = Coverage.peek_result
         example_map.push(*execution_detector.detect(before, after))
         example_map.push(*@shared_setup.files_for(example))
+        @shared_setup.track(example_map, example)
+        @shared_setup.checkpoint(after)
       end
     end
   end

@@ -37,6 +37,9 @@ describe 'shared setup coverage' do
         expect(selected.fetch('factory')).to match_array(maps.keys.grep(/^fixtures /))
         expect(selected.fetch('suite')).to match_array(maps.keys)
         expect(selected.fetch('sibling')).to eq(['sibling keeps its own dependency'])
+        parent_examples = maps.keys.grep(/^parent (?!with only child groups)/)
+        parent_examples.each { |name| expect(maps.fetch(name)).to include(dependency.call('teardown')) }
+        expect(selected.fetch('teardown')).to match_array(parent_examples)
       end
     end
   end

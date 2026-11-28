@@ -9,11 +9,13 @@ module Crystalball
           @detector = detector
           @groups = []
           @dependencies = Hash.new { |hash, group| hash[group] = [] }
+          @example_maps = Hash.new { |hash, group| hash[group] = [] }
         end
 
         def start(_notification)
           @groups.clear
           @dependencies.clear
+          @example_maps.clear
           @recording = true
           @pending = true
           @snapshot = Coverage.peek_result
@@ -32,8 +34,10 @@ module Crystalball
         def example_group_finished(notification)
           return unless @recording
 
-          raise 'Unbalanced RSpec group notifications' unless @groups.pop == notification.group
+          raise 'Unbalanced RSpec group notifications' unless @groups.last == notification.group
 
+          capture_teardown(Coverage.peek_result)
+          @groups.pop
           @pending = false
         end
 
@@ -42,6 +46,16 @@ module Crystalball
 
           @dependencies[@groups.last].concat(@detector.detect(@snapshot, current))
           @pending = false
+        end
+
+        def track(example_map, example)
+          return unless @recording
+
+          example.example_group.parent_groups.each { |group| @example_maps[group] << example_map }
+        end
+
+        def checkpoint(current)
+          @snapshot = current if @recording
         end
 
         def files_for(example)
@@ -56,6 +70,19 @@ module Crystalball
           @snapshot = nil
           @groups.clear
           @dependencies.clear
+          @example_maps.clear
+        end
+
+        private
+
+        def capture_teardown(current)
+          files = @detector.detect(@snapshot, current)
+          @dependencies[@groups.last].concat(files)
+          @example_maps[@groups.last].each do |example_map|
+            example_map.push(*files)
+            example_map.used_files.uniq!
+          end
+          @snapshot = current
         end
       end
     end

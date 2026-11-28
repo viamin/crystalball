@@ -16,7 +16,7 @@ in that group and its descendants. Suite setup applies to all examples. The
 collector preserves `before(:context)`, TestProf `before_all`/`let_it_be` and
 FactoryBot setup; it does not replace hooks, fixtures or transaction adapters.
 Existing per-example coverage snapshots also delimit shared setup, avoiding
-additional snapshots per example. One extra snapshot is taken per group.
+additional snapshots per example. One snapshot is taken at each group boundary.
 
 The permanent integration fixture uses SQLite in memory, real TestProf
 transactions and FactoryBot. Two randomized orders verify nested groups,
