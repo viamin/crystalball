@@ -7,8 +7,9 @@ module Crystalball
       class SharedSetup
         attr_writer :example_map_updates
 
-        def initialize(detector)
+        def initialize(detector, snapshots: Coverage)
           @detector = detector
+          @snapshots = snapshots
           @groups = []
           @dependencies = Hash.new { |hash, group| hash[group] = [] }
           @example_maps = Hash.new { |hash, group| hash[group] = [] }
@@ -20,13 +21,13 @@ module Crystalball
           @example_maps.clear
           @recording = true
           @pending = true
-          @snapshot = Coverage.peek_result
+          @snapshot = @snapshots.peek_result
         end
 
         def example_group_started(notification)
           return unless @recording
 
-          current = Coverage.peek_result
+          current = @snapshots.peek_result
           capture(current)
           @groups << notification.group
           @snapshot = current
@@ -38,7 +39,7 @@ module Crystalball
 
           raise 'Unbalanced RSpec group notifications' unless @groups.last == notification.group
 
-          capture_teardown(Coverage.peek_result)
+          capture_teardown(@snapshots.peek_result)
           @groups.pop
           @pending = false
         end

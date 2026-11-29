@@ -26,12 +26,18 @@ end
 
 before_registration = Coverage.peek_result
 collect = ENV.fetch('COLLECT_SHARED_SETUP', 'true') == 'true'
+strategy = nil
 if collect
   Crystalball::MapGenerator.start! do |config|
     config.map_storage_path = File.join(ARGV.fetch(0), 'map.yml')
     config.compact_map = false
     config.dump_threshold = Integer(ENV.fetch('SHARED_SETUP_DUMP_THRESHOLD', '100'))
-    config.register Crystalball::MapGenerator::CoverageStrategy.new
+    strategies = {
+      'CoverageStrategy' => Crystalball::MapGenerator::CoverageStrategy,
+      'CallStrategy' => Crystalball::MapGenerator::CallStrategy
+    }
+    strategy = strategies.fetch(ENV.fetch('SHARED_SETUP_STRATEGY', 'CoverageStrategy')).new
+    config.register strategy
   end
 end
 after_registration = Coverage.peek_result
@@ -59,5 +65,5 @@ if collect
     selected[source] = examples.select { |example| prediction.include?(example.id) }.map(&:full_description)
   end
 end
-puts "SHARED_SETUP_RESULT=#{JSON.generate(maps: maps, selected: selected, counters_preserved: counters_preserved, elapsed_seconds: elapsed)}"
+puts "SHARED_SETUP_RESULT=#{JSON.generate(maps: maps, selected: selected, counters_preserved: counters_preserved, elapsed_seconds: elapsed, strategy: strategy&.class&.name)}"
 exit(status)

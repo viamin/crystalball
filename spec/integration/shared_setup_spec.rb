@@ -7,12 +7,14 @@ require 'tmpdir'
 require 'spec_helper'
 
 describe 'shared setup coverage' do
-  [17, 493].product([1, 100]).each do |seed, threshold|
-    it "preserves context and fixture dependencies with randomized seed #{seed} and dump threshold #{threshold}" do
+  [17, 493].product([1, 100], %w[CoverageStrategy CallStrategy]).each do |seed, threshold, strategy_name|
+    # @spec TEST-SUITE-031 TEST-SUITE-041
+    it "preserves shared dependencies with #{strategy_name}, seed #{seed} and threshold #{threshold}" do
       Dir.mktmpdir('shared-setup-map') do |directory|
-        output, status = Open3.capture2e({'SHARED_SETUP_DUMP_THRESHOLD' => threshold.to_s}, RbConfig.ruby, '-Ilib', 'spec/fixtures/shared_setup/runner.rb', directory, seed.to_s)
+        output, status = Open3.capture2e({'SHARED_SETUP_DUMP_THRESHOLD' => threshold.to_s, 'SHARED_SETUP_STRATEGY' => strategy_name}, RbConfig.ruby, '-Ilib', 'spec/fixtures/shared_setup/runner.rb', directory, seed.to_s)
         expect(status).to be_success, output
         result = JSON.parse(output.lines.grep(/^SHARED_SETUP_RESULT=/).last.delete_prefix('SHARED_SETUP_RESULT='))
+        expect(result.fetch('strategy')).to eq("Crystalball::MapGenerator::#{strategy_name}")
         maps = result.fetch('maps')
         dependency = ->(name) { "spec/fixtures/shared_setup/dependencies/#{name}.rb" }
 

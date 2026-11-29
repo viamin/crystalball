@@ -13,9 +13,10 @@ module Crystalball
 
       attr_reader :execution_detector
 
-      def initialize(execution_detector = ExecutionDetector.new)
+      def initialize(execution_detector = ExecutionDetector.new, snapshots: Coverage)
         @execution_detector = execution_detector
-        @shared_setup = SharedSetup.new(execution_detector)
+        @snapshots = snapshots
+        @shared_setup = SharedSetup.new(execution_detector, snapshots: snapshots)
       end
 
       def after_register
@@ -36,10 +37,10 @@ module Crystalball
       # @param [Crystalball::ExampleGroupMap] example_map - object holding example metadata and used files
       # @param [RSpec::Core::Example] example - a RSpec example
       def call(example_map, example)
-        before = Coverage.peek_result
+        before = @snapshots.peek_result
         @shared_setup.capture(before)
         yield example_map, example
-        after = Coverage.peek_result
+        after = @snapshots.peek_result
         example_map.push(*execution_detector.detect(before, after))
         example_map.push(*@shared_setup.files_for(example))
         @shared_setup.track(example_map, example)
