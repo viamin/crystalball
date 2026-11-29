@@ -43,7 +43,8 @@ module Crystalball
     #
     # @param [Crystalball::ExampleGroupMap] example_group_map
     def <<(example_group_map)
-      example_groups[example_group_map.uid] = example_group_map.used_files.uniq
+      example_group_map.used_files.uniq!
+      example_groups[example_group_map.uid] = example_group_map.used_files
     end
 
     # Remove all example_groups

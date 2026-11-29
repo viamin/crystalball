@@ -40,6 +40,9 @@ module Crystalball
       map_storage.clear!
       map_storage.dump(map.metadata.to_h)
 
+      strategies.each do |strategy|
+        strategy.example_map_updates = method(:persist_late_maps) if strategy.respond_to?(:example_map_updates=)
+      end
       strategies.reverse.each(&:after_start)
       self.started = true
     end
@@ -74,6 +77,16 @@ module Crystalball
     def repo
       @repo = GitRepo.open('.') unless defined?(@repo)
       @repo
+    end
+
+    # Group teardown runs after an example may have crossed the streaming threshold.
+    def persist_late_maps(example_maps)
+      updates = example_maps.each_with_object({}) do |example_map, result|
+        next if map.example_groups.key?(example_map.uid)
+
+        result[example_map.uid] = example_map.used_files
+      end
+      map_storage.dump(updates) unless updates.empty?
     end
 
     def check_dump_threshold
