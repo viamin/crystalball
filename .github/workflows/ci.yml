@@ -51,7 +51,6 @@ jobs:
             strategy.after_register
             strategy.call(example_map, nil) { load probe }
             raise 'coverage collection failed' if collected_files.empty?
-
             source = 'a' * 40
             ci_map = Crystalball::ExecutionMap.new(metadata: {commit: source}, example_groups: {'spec/smoke_spec.rb[1:1]' => ['lib/smoke.rb']})
             collection = {source_sha: source, recipe: 'package-smoke-v1', collection_id: 'package-smoke', shard_index: 0, shard_count: 1, expected_spec_files: ['spec/smoke_spec.rb'], passed_example_ids: ['spec/smoke_spec.rb[1:1]']}
