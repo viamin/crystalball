@@ -31,7 +31,8 @@ if collect
     config.map_storage_path = File.join(ARGV.fetch(0), 'map.yml')
     config.compact_map = false
     config.dump_threshold = Integer(ENV.fetch('SHARED_SETUP_DUMP_THRESHOLD', '100'))
-    config.register Crystalball::MapGenerator::CoverageStrategy.new
+    strategy = {'coverage' => Crystalball::MapGenerator::CoverageStrategy, 'lines' => Crystalball::MapGenerator::LineStrategy}
+    config.register strategy.fetch(ENV.fetch('SHARED_SETUP_STRATEGY', 'coverage')).new
   end
 end
 after_registration = Coverage.peek_result
