@@ -19,6 +19,8 @@ copyright: 'Copyright &copy; 2013 - 2018 Toptal'
 pages:
   - Home: index.md
   - Compatibility: compatibility.md
+  - "Shared setup": shared-setup.md
+  - "CI prediction": ci-prediction.md
   - "Map Generators": map_generators.md
   - "Predictors": predictors.md
   - "Runner": runner.md

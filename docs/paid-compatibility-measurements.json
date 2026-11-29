@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-28",
+  "paid_revision": "1ec9486d734f5d3d2f300390bd74fe660389c30c",
+  "fork_library_revision": "cf6848584b4eba149dc4e6b81591bc22aa5e9686",
+  "fork_library_manifest_sha256": "7afb1ef66f26f326f51227b489d87958ebeda0a1b372a53d97a1189b3e248d3b",
+  "scope": [
+    "spec/services/containers/git_operations_spec.rb"
+  ],
+  "environment": {
+    "ruby": "3.4.13",
+    "json": "3.1.0",
+    "simplecov": "1.3.2",
+    "test_prof": "1.6.4",
+    "factory_bot": "6.6.0",
+    "git": "3.1.1",
+    "postgresql": "16.15",
+    "cpu_limit": 2,
+    "memory_limit_gib": 3,
+    "isolated_private_database": true
+  },
+  "collection": {
+    "dump_threshold": 1,
+    "compact_map": false,
+    "passed_and_mapped_examples": 168,
+    "examples_with_project_model_dependency": 168,
+    "examples_with_project_factory_dependency": 168,
+    "exported_artifact_bytes": 5453
+  },
+  "samples": [
+    {
+      "seed": 493,
+      "collection_enabled": true,
+      "elapsed_seconds": 64,
+      "elapsed_resolution_seconds": 1,
+      "rspec_seconds": 51.882764789,
+      "examples": 168,
+      "failures": 0,
+      "pending": 0
+    },
+    {
+      "seed": 493,
+      "collection_enabled": false,
+      "elapsed_seconds": 52,
+      "elapsed_resolution_seconds": 1,
+      "rspec_seconds": 40.197621454,
+      "examples": 168,
+      "failures": 0,
+      "pending": 0
+    },
+    {
+      "seed": 17,
+      "collection_enabled": false,
+      "elapsed_seconds": 55.02933620700787,
+      "elapsed_resolution_seconds": null,
+      "rspec_seconds": 40.559490321,
+      "examples": 168,
+      "failures": 0,
+      "pending": 0
+    },
+    {
+      "seed": 17,
+      "collection_enabled": true,
+      "elapsed_seconds": 49.83448414999293,
+      "elapsed_resolution_seconds": null,
+      "rspec_seconds": 41.837789947,
+      "examples": 168,
+      "failures": 0,
+      "pending": 0
+    }
+  ],
+  "limitations": [
+    "Single existing spec file, no full-suite coverage or trusted main baseline publication.",
+    "Initial two elapsed measurements use whole-second timestamps; later two use a monotonic clock.",
+    "Counterbalanced collection/baseline order across two randomized seeds; local contention and warming remain uncontrolled.",
+    "Scoped compatibility and map-export validation only; no Paid selection policy or rollout decision."
+  ]
+}

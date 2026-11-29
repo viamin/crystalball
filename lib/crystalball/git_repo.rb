@@ -15,9 +15,9 @@ module Crystalball
         new(path) if exists?(path)
       end
 
-      # Check if given path is under git control (contains .git folder)
+      # Check for a Git checkout, including linked worktrees.
       def exists?(path)
-        path.join('.git').directory?
+        path.join('.git').directory? || path.join('.git').file?
       end
     end
 
