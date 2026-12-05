@@ -97,6 +97,13 @@ Never interpret a fallback's empty file list as permission to skip tests. Pass
 selected files as an argument array after RSpec's `--` separator; do not
 interpolate repository paths into a shell command.
 
+Trusted consumer policy may supply `evidence[:known_inputs]`, an array of audited
+repository-relative paths whose non-traced consumers are covered separately.
+These paths still appear in `changed_paths` and still select every mapped
+consumer; the declaration only removes their unknown-input fallback. Other
+unknown inputs retain fallback. Invalid or duplicate paths reject the evidence.
+Never derive this declaration from downloaded maps or candidate-controlled policy.
+
 ## Consumer policy
 
 This API validates structure and compatibility, not artifact authenticity or

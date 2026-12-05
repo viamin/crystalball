@@ -20,6 +20,7 @@ pages:
   - Home: index.md
   - Compatibility: compatibility.md
   - "Shared setup": shared-setup.md
+  - "Project-call collection": project-call-collection.md
   - "CI prediction": ci-prediction.md
   - "Map Generators": map_generators.md
   - "Predictors": predictors.md
