@@ -8,7 +8,7 @@ require 'tmpdir'
 require 'spec_helper'
 require 'crystalball/ci'
 
-describe Crystalball::CI::Prediction do
+RSpec.describe Crystalball::CI::Prediction do
   around do |example|
     Dir.mktmpdir('crystalball-ci') do |directory|
       @directory = directory
@@ -165,6 +165,38 @@ describe Crystalball::CI::Prediction do
     write('config/settings.yml', 'changed')
     commit(['config/settings.yml'])
     expect(predict).to include(status: 'fallback', spec_files: [], reasons: ['unknown_inputs'], unknown_paths: ['config/settings.yml'])
+  end
+
+  it 'accepts caller-audited inputs without removing them from the committed delta' do
+    write('docs/intent/example-specs.md', '# reviewed intent')
+    write('lib/a.rb', '# changed source')
+    commit(%w[docs/intent/example-specs.md lib/a.rb])
+
+    expect(predict(known_inputs: ['docs/intent/example-specs.md']))
+      .to include(status: 'selected', spec_files: ['spec/a_spec.rb'],
+                  changed_paths: %w[docs/intent/example-specs.md lib/a.rb])
+  end
+
+  it 'retains mapped consumers of caller-audited inputs' do
+    mutate_map { |data| data.fetch('spec_dependencies').each_value { |inputs| inputs << 'docs/intent/example-specs.md' } }
+    write('docs/intent/example-specs.md', '# changed intent')
+    commit(['docs/intent/example-specs.md'])
+
+    expect(predict(known_inputs: ['docs/intent/example-specs.md']))
+      .to include(status: 'selected', spec_files: ['spec/a_spec.rb'])
+  end
+
+  it 'retains fallback for other unknown inputs alongside caller-audited inputs' do
+    write('docs/intent/example-specs.md', '# intent')
+    write('config/settings.yml', 'changed')
+    commit(%w[docs/intent/example-specs.md config/settings.yml])
+
+    expect(predict(known_inputs: ['docs/intent/example-specs.md']))
+      .to include(status: 'fallback', reasons: ['unknown_inputs'], unknown_paths: ['config/settings.yml'])
+  end
+
+  it 'rejects unsafe caller-audited paths' do
+    expect_fallback('invalid_path', known_inputs: ['../outside.md'])
   end
 
   it 'is deterministic for shuffled shard order and reports content-bound provenance' do

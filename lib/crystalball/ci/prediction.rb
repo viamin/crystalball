@@ -41,7 +41,8 @@ module Crystalball
       def select(changed, present, dependencies, artifacts)
         changed_set = changed.to_set
         mapped = dependencies.values.flatten.to_set
-        unknown = changed.reject { |file| file.end_with?('_spec.rb') || mapped.include?(file) }
+        known = MapValidation.paths(@evidence.fetch(:known_inputs, [])).to_set
+        unknown = changed.reject { |file| file.end_with?('_spec.rb') || mapped.include?(file) || known.include?(file) }
         return result('fallback', [], ['unknown_inputs'], unknown) unless unknown.empty?
 
         affected = affected_specs(dependencies, changed_set)
