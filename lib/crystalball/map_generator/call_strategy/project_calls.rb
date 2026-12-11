@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require 'crystalball/map_generator/coverage_strategy'
+
 module Crystalball
   class MapGenerator
-    class CallStrategy
+    class CallStrategy < CoverageStrategy
       # File counters include calls, blocks, classes and top-level script entry.
       class ProjectCalls
         ENTRY_EVENTS = %i[call b_call class].freeze

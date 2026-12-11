@@ -3,6 +3,8 @@
 require 'spec_helper'
 require 'tmpdir'
 require 'fileutils'
+require 'open3'
+require 'rbconfig'
 
 RSpec.describe 'project call collection' do
   around do |example|
@@ -33,6 +35,16 @@ RSpec.describe 'project call collection' do
     path = File.join(@root, name)
     File.write(path, code)
     path
+  end
+
+  # @spec TEST-SUITE-041
+  it 'loads CallStrategy after its project-call collector is required directly' do
+    library = File.expand_path('../../lib', __dir__)
+    command = "require 'crystalball/map_generator/call_strategy/project_calls'; require 'crystalball/map_generator/call_strategy'"
+
+    output, status = Open3.capture2e(RbConfig.ruby, '-I', library, '-e', command)
+
+    expect(status).to be_success, output
   end
 
   # @spec TEST-SUITE-041
@@ -174,5 +186,16 @@ RSpec.describe 'project call collection' do
     expect(collect { load path }).to eq([])
     start
     expect(collect { load path }).to include('session.rb')
+  end
+
+  # @spec TEST-SUITE-041
+  it 'releases project-call collection when finalization happens before suite start' do
+    generator = Crystalball::MapGenerator.new do |configuration|
+      configuration.register(@strategy = Crystalball::MapGenerator::CallStrategy.new(@root))
+    end
+
+    generator.finalize!
+
+    expect(collect { load source('after-finalize.rb', '# no executable coverage') }).to eq([])
   end
 end

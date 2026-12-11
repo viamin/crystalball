@@ -141,8 +141,8 @@ describe Crystalball::MapGenerator do
       context 'when generator not started' do
         let(:started) { false }
 
-        it 'does nothing' do
-          expect(dummy_strategy).not_to receive(:before_finalize)
+        it 'finalizes strategies without persisting a map' do
+          expect(dummy_strategy).to receive(:before_finalize).once
           expect(storage).not_to receive(:dump)
           subject.finalize!
         end

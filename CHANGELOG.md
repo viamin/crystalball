@@ -1,6 +1,10 @@
 ## master (not released yet)
 
 - Use patched Rails 8.0 dependencies for development and tests.
+- Add experimental opt-in `CallStrategy`; `CoverageStrategy` remains the default.
+- Add the caller-owned `evidence[:known_inputs]` allowlist for audited CI inputs;
+  unsafe or duplicate paths retain conservative fallback. See
+  [CI prediction](docs/ci-prediction.md#reviewed-known-inputs).
 - Map storing structure reworked. Map size should be times smaller.
 
 ## Version 0.6.0
