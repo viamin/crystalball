@@ -1,5 +1,6 @@
 ## master (not released yet)
 
+- Use patched Rails 8.0 dependencies for development and tests.
 - Map storing structure reworked. Map size should be times smaller.
 
 ## Version 0.6.0

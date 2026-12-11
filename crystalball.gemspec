@@ -38,8 +38,8 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = '>= 3.4'
 
-  spec.add_development_dependency 'actionview', '~> 7.2.0'
-  spec.add_development_dependency 'activerecord', '~> 7.2.0'
+  spec.add_development_dependency 'actionview', '~> 8.0.5', '>= 8.0.5.2'
+  spec.add_development_dependency 'activerecord', '~> 8.0.5', '>= 8.0.5.2'
   spec.add_development_dependency 'factory_bot', '~> 6.5'
   spec.add_development_dependency 'i18n', '~> 1.14'
   spec.add_development_dependency 'parser', '~> 3.3'
