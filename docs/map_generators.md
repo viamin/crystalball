@@ -28,6 +28,15 @@ end
 
 By default, the execution detector is a `Crystalball::MapGenerator::CoverageStrategy::ExecutionDetector`, which filters out the paths outside of the project root and converts absolute paths to relative.
 
+### CallStrategy
+
+`CallStrategy` is an experimental MRI-only opt-in alternative to
+`CoverageStrategy`; it is not the default. It tracks project call, block, class,
+and script-entry events without reading or resetting global Coverage snapshots.
+It preserves SimpleCov but requires conservative consumer fallback for inputs it
+cannot trace. See [project-call collection](project-call-collection.md) for its
+lifecycle, runtime requirements, and adoption limits.
+
 ### AllocatedObjectsStrategy
 
 Looks for the files in which the objects allocated during the spec execution are defined. It is considerably slower than `CoverageStrategy`.

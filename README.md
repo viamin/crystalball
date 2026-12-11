@@ -31,6 +31,8 @@ Please see our [official documentation](https://toptal.github.io/crystalball/).
 
 This fork also provides [file-level CI prediction](docs/ci-prediction.md) through
 normal RSpec runners, including [shared setup tracing](docs/shared-setup.md).
+An experimental [project-call collector](docs/project-call-collection.md) avoids
+global coverage snapshots while retaining conservative dependencies.
 
 ### Versioning
 

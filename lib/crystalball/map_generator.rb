@@ -55,9 +55,9 @@ module Crystalball
 
     # Finalizes strategies and saves map
     def finalize!
-      return unless started
-
       strategies.each(&:before_finalize)
+
+      return unless started
 
       return unless map.size.positive?
 

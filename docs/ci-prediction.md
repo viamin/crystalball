@@ -69,7 +69,8 @@ result = Crystalball::CI::Prediction.call(
     recipe: expected_recipe,
     shard_count: expected_shard_count,
     expected_spec_files: verified_baseline_spec_inventory,
-    max_age_seconds: owner_defined_freshness_limit
+    max_age_seconds: owner_defined_freshness_limit,
+    known_inputs: owner_reviewed_non_traced_paths
   }
 )
 ```
@@ -97,6 +98,25 @@ Never interpret a fallback's empty file list as permission to skip tests. Pass
 selected files as an argument array after RSpec's `--` separator; do not
 interpolate repository paths into a shell command.
 
+### Reviewed known inputs
+
+Trusted consumer policy may supply `evidence[:known_inputs]`, an array of audited
+repository-relative paths whose non-traced consumers are covered separately. It
+is an explicit caller-owned allowlist, not map metadata: do not derive it from
+downloaded maps or candidate-controlled policy.
+
+Every entry must be a unique, non-empty repository-relative string (at most
+4,096 bytes) with no absolute path, empty, `.`, or `..` segment, backslash, or
+control character. A non-array is rejected as `invalid_paths`; unsafe entries
+are rejected as `invalid_path`; duplicates are rejected as `duplicate_paths`.
+Those validation failures produce the usual conservative `fallback` result.
+
+Declared paths remain in `changed_paths`. They still select every mapped
+consumer; the declaration only suppresses the `unknown_inputs` fallback for
+that exact changed path. Changed specs remain selected and every other unknown
+path still produces a full-scope fallback. This API neither validates the audit
+nor changes the consumer's required full-suite policy.
+
 ## Consumer policy
 
 This API validates structure and compatibility, not artifact authenticity or
@@ -121,9 +141,11 @@ YAML without run/provenance/completeness evidence.
 
 ## Verification and related forks
 
-On 2026-11-28, an isolated Ruby 3.4.13 container passed `bundle exec rspec spec
-features` (345 examples), RuboCop (212 files), and the installed-gem smoke,
-including a JSON artifact round trip. Focused tests cover real Git commit ranges,
+Current validation is recorded in the [repository CI workflow](../.github/workflows/ci.yml)
+and the [unreleased changelog](../CHANGELOG.md). On 2026-11-28, an isolated Ruby
+3.4.13 container passed `bundle exec rspec spec features` (345 examples), RuboCop
+(212 files), and the installed-gem smoke, including a JSON artifact round trip.
+Focused tests cover real Git commit ranges,
 linked-worktree collection, shuffled shards, invalid evidence, more than 1,000
 selected files and a normal-RSpec shared-setup regression caught by selected tests.
 Paid's application-level shadow measurements remain separate acceptance work.
