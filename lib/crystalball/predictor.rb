@@ -3,6 +3,8 @@
 module Crystalball
   # Class to predict test failures with given execution map and sources diff
   class Predictor
+    class NoCommonAncestorError < StandardError; end
+
     attr_reader :map, :from, :to, :prediction_strategies
 
     # @param [Crystalball::ExecutionMap] map execution map
@@ -32,7 +34,9 @@ module Crystalball
 
     def diff
       @diff ||= begin
-        ancestor = repo.merge_base(from, to || 'HEAD').sha
+        ancestor = repo.merge_base(from, to || 'HEAD').first
+        raise NoCommonAncestorError, 'Git revisions have no common ancestor' unless ancestor
+
         repo.diff(ancestor, to)
       end
     end

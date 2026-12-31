@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   spec.executables   = [File.basename('bin/crystalball')]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency 'git', '>= 1.13', '< 4.0'
+  spec.add_dependency 'git', '~> 5.7.2'
   spec.add_dependency 'json', '>= 2.21.2', '< 4.0'
   spec.add_dependency 'ostruct'
   spec.add_dependency 'psych', '>= 5.2', '< 6.0'

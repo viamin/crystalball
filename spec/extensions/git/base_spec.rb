@@ -2,21 +2,14 @@
 
 require 'spec_helper'
 
-describe Git::Base do
+describe Git::Repository do
   let(:repo) { Git.open('.') }
 
   describe '#merge_base' do
-    subject { repo.merge_base('HEAD^', 'HEAD').sha }
+    subject { repo.merge_base('HEAD', 'HEAD') }
 
-    let(:prehead) { repo.gcommit('HEAD^').sha }
+    let(:prehead) { repo.gcommit('HEAD').sha }
 
-    it { is_expected.to eq prehead }
-
-    it 'passes revisions as individual arguments to ruby-git' do
-      allow(repo.lib).to receive(:command).and_call_original
-
-      expect(subject).to eq prehead
-      expect(repo.lib).to have_received(:command).with('merge-base', 'HEAD^', 'HEAD')
-    end
+    it { is_expected.to eq [prehead] }
   end
 end

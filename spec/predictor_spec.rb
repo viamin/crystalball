@@ -5,7 +5,7 @@ require 'spec_helper'
 describe Crystalball::Predictor do
   subject(:predictor) { described_class.new(instance_double('Crystalball::ExecutionMap', example_groups: example_groups), repository) }
   let(:example_groups) { {spec_file: %w[file1.rb]} }
-  let(:repository) { double('Crystalball::GitRepo', merge_base: double(sha: nil), repo_path: Pathname('.')) }
+  let(:repository) { double('Crystalball::GitRepo', merge_base: ['ancestor'], repo_path: Pathname('.')) }
   let(:map) { instance_double('Crystalball::MapGenerator::ExecutionMap', example_groups: example_groups) }
   let(:example_groups) { {'spec_file' => %w[file1.rb]} }
 
@@ -41,6 +41,41 @@ describe Crystalball::Predictor do
 
       context 'when diff is not present' do
         it { is_expected.to eq([]) }
+      end
+    end
+  end
+
+  describe '#diff' do
+    let(:source_diff) { instance_double('Crystalball::SourceDiff') }
+
+    before do
+      allow(repository).to receive(:diff).with('ancestor', nil).and_return(source_diff)
+    end
+
+    it 'uses the first common ancestor returned by ruby-git' do
+      expect(predictor.diff).to eq source_diff
+    end
+
+    context 'with an explicit commit range' do
+      subject(:predictor) do
+        described_class.new(map, repository, from: 'base', to: 'candidate')
+      end
+
+      before do
+        allow(repository).to receive(:merge_base).with('base', 'candidate').and_return(['ancestor'])
+        allow(repository).to receive(:diff).with('ancestor', 'candidate').and_return(source_diff)
+      end
+
+      it 'diffs from the common ancestor to the requested revision' do
+        expect(predictor.diff).to eq source_diff
+      end
+    end
+
+    context 'when the revisions have no common ancestor' do
+      let(:repository) { double('Crystalball::GitRepo', merge_base: [], repo_path: Pathname('.')) }
+
+      it 'raises instead of diffing from an invalid revision' do
+        expect { predictor.diff }.to raise_error(Crystalball::Predictor::NoCommonAncestorError)
       end
     end
   end
