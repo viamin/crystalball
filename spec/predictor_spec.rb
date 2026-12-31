@@ -53,6 +53,7 @@ describe Crystalball::Predictor do
     end
 
     it 'uses the first common ancestor returned by ruby-git' do
+      expect(repository).to receive(:merge_base).with('HEAD', 'HEAD').and_return(['ancestor'])
       expect(predictor.diff).to eq source_diff
     end
 
@@ -62,7 +63,7 @@ describe Crystalball::Predictor do
       end
 
       before do
-        allow(repository).to receive(:merge_base).with('base', 'candidate').and_return(['ancestor'])
+        expect(repository).to receive(:merge_base).with('base', 'candidate').and_return(['ancestor'])
         allow(repository).to receive(:diff).with('ancestor', 'candidate').and_return(source_diff)
       end
 

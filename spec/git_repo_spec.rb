@@ -59,13 +59,13 @@ describe Crystalball::GitRepo do
 
   describe '#method_missing' do
     it 'delegates to #repo' do
-      expect(subject.lib).to eq subject.instance_variable_get(:@repo).lib
+      expect(subject.dir).to eq subject.instance_variable_get(:@repo).dir
     end
   end
 
   describe '#respond_to?' do
     it 'includes method_missing' do
-      expect(subject.respond_to?(:lib)).to be_truthy
+      expect(subject.respond_to?(:dir)).to be_truthy
     end
   end
 end
