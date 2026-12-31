@@ -4,7 +4,7 @@ require 'spec_helper'
 
 describe Crystalball::SourceDiff::FileDiff do
   subject(:file_diff) { described_class.new(diff_file) }
-  let(:diff_file) { Git::Diff::DiffFile.new(Git::Base.new, type: type, path: 'lib/crystalball.rb') }
+  let(:diff_file) { Git::Diff::DiffFile.new(Git.open('.'), type: type, path: 'lib/crystalball.rb') }
   let(:type) {}
 
   %i[modified deleted new].each do |type|
@@ -27,7 +27,7 @@ describe Crystalball::SourceDiff::FileDiff do
     it { is_expected.to be_falsey }
 
     context 'with correct patch' do
-      let(:diff_file) { Git::Diff::DiffFile.new(Git::Base.new, type: 'modified', path: 'lib/crystalball.rb', patch: "rename from lib/crystalball.rb\nrename to lib/crystalball_new.rb") }
+      let(:diff_file) { Git::Diff::DiffFile.new(Git.open('.'), type: 'modified', path: 'lib/crystalball.rb', patch: "rename from lib/crystalball.rb\nrename to lib/crystalball_new.rb") }
 
       it { is_expected.to be_truthy }
     end
@@ -46,7 +46,7 @@ describe Crystalball::SourceDiff::FileDiff do
     end
 
     context 'when file moved' do
-      let(:diff_file) { Git::Diff::DiffFile.new(Git::Base.new, type: 'modified', path: 'lib/crystalball.rb', patch: "rename from lib/crystalball.rb\nrename to lib/crystalball_new.rb") }
+      let(:diff_file) { Git::Diff::DiffFile.new(Git.open('.'), type: 'modified', path: 'lib/crystalball.rb', patch: "rename from lib/crystalball.rb\nrename to lib/crystalball_new.rb") }
 
       it { is_expected.to eq('lib/crystalball_new.rb') }
     end

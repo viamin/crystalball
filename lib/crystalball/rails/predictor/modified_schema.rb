@@ -66,7 +66,7 @@ module Crystalball
           if revision
             repository.lib.show(revision, SCHEMA_PATH)
           else
-            File.read(File.join(repository.dir.path, SCHEMA_PATH))
+            File.read(File.join(repository.dir, SCHEMA_PATH))
           end
         end
 

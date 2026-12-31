@@ -26,7 +26,7 @@ describe Crystalball::Rails::Predictor::ModifiedSchema do
       let(:tables_map) { {'dummies' => [model_path]} }
       let(:diff) { Crystalball::SourceDiff.new(nil) }
       let(:schema_diff) { Crystalball::SourceDiff::FileDiff.new(Git::Diff::DiffFile.new(repository, path: schema_path)) }
-      let(:repository) { Git::Base.new }
+      let(:repository) { Git.open('.') }
       let(:repository_lib) { spy }
       let(:schema_path) { 'db/schema.rb' }
       let(:execution_map) { instance_double('Crystalball::MapGenerator::ExecutionMap', example_groups: example_groups) }
@@ -52,7 +52,7 @@ describe Crystalball::Rails::Predictor::ModifiedSchema do
       context 'localy' do
         before do
           allow(diff).to receive('to') { nil }
-          allow(repository).to receive(:dir) { double(path: '/wrk/') }
+          allow(repository).to receive(:dir) { Pathname('/wrk/') }
           allow(File).to receive(:read).with('/wrk/db/schema.rb') { 'schema_after' }
         end
 
