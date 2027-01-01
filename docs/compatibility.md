@@ -2,7 +2,7 @@
 
 This Paid fork supports Ruby `>= 3.4` without an upper version ceiling. Ruby 3.4
 is explicitly verified by this change. Its runtime dependencies
-are `git >= 1.13, < 4.0`, `psych >= 5.2, < 6.0`, and RSpec `>= 3.13, < 3.14`.
+are `git ~> 5.7.2`, `psych >= 5.2, < 6.0`, and RSpec `>= 3.13, < 3.14`.
 Development and CI use SimpleCov `~> 0.22` and TestProf `~> 1.4`; exact
 resolved versions are recorded in `Gemfile.lock`.
 
@@ -12,7 +12,7 @@ resolved versions are recorded in `Gemfile.lock`.
 | --- | --- | --- |
 | Modern Psych map persistence | Permanent focused spec writes a map through `YAMLStorage`, then safely reloads it. | `spec/map_storage/yaml_storage_spec.rb` |
 | Existing SimpleCov session | Permanent integration spec starts SimpleCov in a fresh Ruby process before Crystalball, verifies pre-existing counters never decrease after registration, and executes a file that Crystalball collects. | `spec/integration/coverage_with_simplecov_spec.rb` |
-| Ruby 3.4 CI and package smoke test | GitHub Actions checks out two commits so the `HEAD^` merge-base regression has its parent, installs the locked dependencies on Ruby 3.4, runs all specs and features, then builds and installs the gem into a new gem home. The installed artifact writes and loads a map and collects coverage. | `.github/workflows/ci.yml`, `spec/extensions/git/base_spec.rb`, `spec/map_generator/allocated_objects_strategy/object_tracker_spec.rb` |
+| Ruby 3.4 CI and package smoke test | GitHub Actions checks out two commits, installs the locked dependencies on Ruby 3.4, runs all specs and features, then builds and installs the gem into a new gem home. The installed artifact writes and loads a map and collects coverage. | `.github/workflows/ci.yml`, `spec/predictor_spec.rb`, `spec/map_generator/allocated_objects_strategy/object_tracker_spec.rb` |
 | Current collector integrations | FactoryBot factory lookup supports its current registry; I18n collection copies frozen translation hashes. ActionView and I18n patches survive repeated registration and collection sessions. | `features/modified_execution_paths/`, `spec/rails/map_generator/` |
 
 ## Commands and results

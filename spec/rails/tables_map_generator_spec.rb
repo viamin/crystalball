@@ -42,7 +42,7 @@ describe Crystalball::Rails::TablesMapGenerator do
     describe '.commit' do
       subject { configuration.commit }
       it 'is git repo HEAD by default' do
-        allow_any_instance_of(Git::Base).to receive(:object).with('HEAD').and_return(double(sha: 'abc'))
+        allow_any_instance_of(Git::Repository).to receive(:object).with('HEAD').and_return(double(sha: 'abc'))
         expect(subject).to eq 'abc'
       end
 
@@ -81,7 +81,7 @@ describe Crystalball::Rails::TablesMapGenerator do
 
     describe '#map' do
       it 'sets proper commit SHA for the map' do
-        allow_any_instance_of(Git::Base).to receive(:object).with('HEAD').and_return(double(sha: 'abc'))
+        allow_any_instance_of(Git::Repository).to receive(:object).with('HEAD').and_return(double(sha: 'abc'))
 
         expect(subject.map.commit).to eq 'abc'
       end

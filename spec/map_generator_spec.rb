@@ -46,7 +46,7 @@ describe Crystalball::MapGenerator do
       let(:commit) { double }
 
       it 'is git repo HEAD by default' do
-        allow_any_instance_of(Git::Base).to receive(:gcommit).with('HEAD').and_return(commit)
+        allow_any_instance_of(Git::Repository).to receive(:gcommit).with('HEAD').and_return(commit)
         expect(subject).to eq commit
       end
 
@@ -99,7 +99,7 @@ describe Crystalball::MapGenerator do
 
     describe '#map' do
       it 'sets proper commit SHA for the map' do
-        allow_any_instance_of(Git::Base).to receive(:object).with('HEAD').and_return(double(sha: 'abc'))
+        allow_any_instance_of(Git::Repository).to receive(:object).with('HEAD').and_return(double(sha: 'abc'))
 
         expect(subject.map.commit).to eq 'abc'
       end

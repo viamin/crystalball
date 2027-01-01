@@ -28,7 +28,7 @@ module Crystalball
       changeset.none?
     end
 
-    # @return [Git::Base]
+    # @return [Git::Repository]
     def repository
       @repository ||= git_diff.instance_variable_get(:@base)
     end

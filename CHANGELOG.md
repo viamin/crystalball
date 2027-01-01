@@ -1,6 +1,8 @@
 ## master (not released yet)
 
 - Use patched Rails 8.0 dependencies for development and tests.
+- Require ruby-git `~> 5.7.2` at runtime; this is incompatible with ruby-git 3.x.
+- Raise `Crystalball::Predictor::NoCommonAncestorError` when requested revisions have no common ancestor.
 - Add experimental opt-in `CallStrategy`; `CoverageStrategy` remains the default.
 - Add the caller-owned `evidence[:known_inputs]` allowlist for audited CI inputs;
   unsafe or duplicate paths retain conservative fallback. See

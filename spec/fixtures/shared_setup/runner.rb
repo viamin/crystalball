@@ -60,7 +60,7 @@ if collect
   maps = examples.to_h { |example| [example.full_description, map.example_groups.fetch(example.id)] }
   %w[parent child factory suite sibling teardown].each do |source|
     path = "spec/fixtures/shared_setup/dependencies/#{source}.rb"
-    diff = Crystalball::SourceDiff::FileDiff.new(Git::Diff::DiffFile.new(Git::Base.new, path: path))
+    diff = Crystalball::SourceDiff::FileDiff.new(Git::Diff::DiffFile.new(Git.open('.'), path: path))
     prediction = Crystalball::Predictor::ModifiedExecutionPaths.new.call([diff], map)
     selected[source] = examples.select { |example| prediction.include?(example.id) }.map(&:full_description)
   end

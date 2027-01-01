@@ -51,7 +51,7 @@ describe Crystalball::GitRepo do
     let(:expected_source_diff) { instance_double('Crystalball::SourceDiff') }
 
     specify do
-      allow_any_instance_of(Git::Base).to receive(:diff).and_return(diff)
+      allow_any_instance_of(Git::Repository).to receive(:diff).and_return(diff)
       allow(Crystalball::SourceDiff).to receive(:new).with(diff).and_return(expected_source_diff)
       expect(subject.diff).to eq expected_source_diff
     end
@@ -59,13 +59,13 @@ describe Crystalball::GitRepo do
 
   describe '#method_missing' do
     it 'delegates to #repo' do
-      expect(subject.lib).to eq subject.instance_variable_get(:@repo).lib
+      expect(subject.dir).to eq subject.instance_variable_get(:@repo).dir
     end
   end
 
   describe '#respond_to?' do
     it 'includes method_missing' do
-      expect(subject.respond_to?(:lib)).to be_truthy
+      expect(subject.respond_to?(:dir)).to be_truthy
     end
   end
 end
